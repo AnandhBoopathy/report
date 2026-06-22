@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Civil Work Monitoring Slip — Cuddalore Corporation</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Work Slips">
+<meta name="theme-color" content="#1F4E79">
+<style>
+  :root{
+    --navy:#1F4E79;
+    --blue:#2E75B6;
+    --label-bg:#D6E4F0;
+    --progress-bg:#EBF5FB;
+    --sig-bg:#F5F5F5;
+    --border:#BBBBBB;
+    --text:#1A1A1A;
+    --ink-soft:#555555;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:#eef2f5;
+    color:var(--text);
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+
+  /* ---------- App chrome ---------- */
+  .appbar{
+    background:var(--navy);
+    color:#fff;
+    padding:10px 14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    position:sticky;
+    top:0;
+    z-index:50;
+    box-shadow:0 2px 6px rgba(0,0,0,.15);
+  }
+  .appbar h1{font-size:15px;margin:0;font-weight:700;letter-spacing:.2px;}
+  .appbar .sub{font-size:10.5px;color:#BDD7EE;margin-top:1px;}
+  .toolbar{display:flex;gap:6px;flex-wrap:wrap;}
+  button, .btn{
+    font-family:inherit;
+    font-size:11.5px;
+    font-weight:600;
+    border:none;
+    border-radius:6px;
+    padding:7px 11px;
+    cursor:pointer;
+    background:var(--blue);
+    color:#fff;
+    transition:filter .15s ease, transform .05s ease;
+    white-space:nowrap;
+  }
+  button:hover{filter:brightness(1.08);}
+  button:active{transform:translateY(1px);}
+  button.secondary{background:#fff;color:var(--navy);border:1px solid #ffffff55;}
+  button.danger{background:#B33A3A;}
+  button.ghost{background:transparent;color:#fff;border:1px solid #ffffff55;}
+  input[type=file]{display:none;}
+
+  /* ---------- Layout ---------- */
+  .layout{
+    flex:1;
+    display:flex;
+    width:100%;
+    max-width:1400px;
+    margin:0 auto;
+    gap:14px;
+    padding:14px;
+  }
+  .sidebar{
+    width:230px;
+    flex-shrink:0;
+    background:#fff;
+    border-radius:10px;
+    box-shadow:0 1px 4px rgba(0,0,0,.08);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    max-height:calc(100vh - 100px);
+  }
+  .sidebar-head{
+    padding:10px 12px;
+    font-size:11px;
+    font-weight:700;
+    color:var(--navy);
+    background:var(--label-bg);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .work-list{overflow-y:auto;flex:1;}
+  .work-item{
+    padding:9px 12px;
+    border-bottom:1px solid #eee;
+    cursor:pointer;
+    font-size:11.5px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:6px;
+  }
+  .work-item:hover{background:#f5f8fb;}
+  .work-item.active{background:var(--label-bg);border-left:3px solid var(--navy);}
+  .work-item .meta{flex:1;min-width:0;}
+  .work-item .slip-tag{color:var(--blue);font-weight:700;font-size:10px;}
+  .work-item .name{color:var(--text);line-height:1.3;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .del-btn{
+    background:transparent;color:#B33A3A;border:none;padding:2px 4px;font-size:13px;border-radius:4px;
+  }
+  .del-btn:hover{background:#fde8e8;}
+
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;}
+
+  .tabs{display:none;gap:6px;background:#fff;padding:6px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+  .tabs button{flex:1;background:#eef2f5;color:var(--navy);}
+  .tabs button.active{background:var(--navy);color:#fff;}
+
+  .panels{display:flex;gap:14px;flex:1;min-width:0;}
+  .panel{
+    flex:1;
+    min-width:0;
+    background:#fff;
+    border-radius:10px;
+    box-shadow:0 1px 4px rgba(0,0,0,.08);
+    padding:16px;
+    overflow-y:auto;
+    max-height:calc(100vh - 100px);
+  }
+
+  /* ---------- Edit form ---------- */
+  .field-group{margin-bottom:16px;}
+  .field-group-title{
+    font-size:11px;font-weight:700;color:#fff;background:var(--blue);
+    padding:5px 9px;border-radius:5px;margin-bottom:8px;letter-spacing:.3px;
+  }
+  .field{margin-bottom:9px;}
+  .field label{display:block;font-size:10.5px;font-weight:700;color:var(--navy);margin-bottom:3px;}
+  .field input, .field textarea{
+    width:100%;
+    font-family:inherit;
+    font-size:12px;
+    padding:7px 8px;
+    border:1px solid #ccd5dd;
+    border-radius:5px;
+    background:#fbfcfd;
+    color:var(--text);
+  }
+  .field input:focus, .field textarea:focus{outline:2px solid var(--blue);outline-offset:1px;background:#fff;}
+  .field textarea{resize:vertical;min-height:46px;line-height:1.4;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .hint{font-size:9.5px;color:#8a93a0;margin-top:2px;}
+
+  /* ---------- Slip visual (shared preview + print) ---------- */
+  .slip-page{
+    width:100%;
+    max-width:760px;
+    margin:0 auto;
+    border:1px solid #cfd6dc;
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:11px;
+    color:var(--text);
+    background:#fff;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+    color-adjust:exact;
+  }
+  .slip-page, .slip-page *{
+    -webkit-print-color-adjust:exact !important;
+    print-color-adjust:exact !important;
+    color-adjust:exact !important;
+  }
+  .slip-header{background:var(--navy);color:#fff;text-align:center;padding:14px 10px;}
+  .slip-header h2{margin:0;font-size:16px;font-weight:700;}
+  .slip-header p{margin:4px 0 0;font-size:10px;color:#BDD7EE;}
+  .row2c{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border);}
+  .row4c{display:grid;grid-template-columns:1.05fr 1.25fr 0.95fr 1.25fr;border-top:1px solid var(--border);}
+  .cell-label{background:var(--label-bg);color:var(--navy);font-weight:700;padding:7px 9px;font-size:10.5px;display:flex;align-items:center;border-right:1px solid var(--border);}
+  .cell-value{background:#fff;padding:7px 9px;font-size:10.5px;display:flex;align-items:center;border-right:1px solid var(--border);word-break:break-word;}
+  .row2c .cell-value:last-child, .row4c .cell-value:last-child{border-right:none;}
+  .section-header{background:var(--blue);color:#fff;font-weight:700;font-size:10.5px;padding:6px 9px;border-top:1px solid var(--blue);}
+  .progress-head{display:grid;grid-template-columns:1.05fr 1.25fr 0.95fr 1.25fr;background:var(--navy);color:#fff;font-weight:700;font-size:10px;text-align:center;border-top:1px solid var(--blue);}
+  .progress-head>div{padding:7px 6px;border-right:1px solid #2E75B6;}
+  .progress-head>div:last-child{border-right:none;}
+  .progress-val{display:grid;grid-template-columns:1.05fr 1.25fr 0.95fr 1.25fr;border-top:1px solid var(--border);}
+  .progress-val .cell-value{background:var(--progress-bg);text-align:center;font-weight:700;justify-content:center;border-right:1px solid var(--border);}
+  .pending-block{border-top:1px solid var(--border);padding:9px;background:#fff;}
+  .pending-block .item{margin-bottom:7px;font-size:10.5px;}
+  .issues-block{border-top:1px solid var(--border);padding:9px;background:#fff;}
+  .issues-block .lbl{color:var(--navy);font-weight:700;font-size:10.5px;margin-bottom:4px;}
+  .issues-block .txt{font-size:10.5px;white-space:pre-wrap;margin-bottom:12px;line-height:1.5;}
+  .sig-row{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border);}
+  .sig-cell{background:var(--sig-bg);padding:11px;font-size:9.5px;color:var(--ink-soft);border-right:1px solid var(--border);}
+  .sig-cell:last-child{border-right:none;}
+  .sig-cell .name{display:block;color:var(--text);margin-top:22px;}
+
+  .preview-wrap .panel-title{font-size:11px;font-weight:700;color:var(--navy);margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px;}
+
+  /* ---------- Tip box ---------- */
+  .tip{
+    background:#fff8e1;border:1px solid #f0d98a;color:#6b5400;
+    font-size:11px;border-radius:8px;padding:9px 12px;margin:0 14px 10px;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:899px){
+    .panels{display:block;}
+    .panel{display:none;max-height:none;}
+    .panel.active{display:block;}
+    .tabs{display:flex;}
+    .sidebar{
+      width:100%;max-height:160px;
+    }
+    .layout{flex-direction:column;}
+  }
+
+  /* ---------- Print ---------- */
+  #print-root{display:none;}
+  @media print{
+    @page{size:letter portrait;margin:0.4in;}
+    *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;color-adjust:exact !important;}
+    body *{visibility:hidden;}
+    #print-root, #print-root *{visibility:visible;}
+    #print-root{display:block;position:absolute;top:0;left:0;width:100%;}
+    .print-page{page-break-after:always;padding:0;}
+    .print-page:last-child{page-break-after:auto;}
+    .slip-page{max-width:100%;border:none;}
+    /* Force exact backgrounds — some browsers strip CSS-var backgrounds in print */
+    .slip-header{background-color:#1F4E79 !important;}
+    .slip-header h2{color:#ffffff !important;}
+    .slip-header p{color:#BDD7EE !important;}
+    .section-header{background-color:#2E75B6 !important;color:#ffffff !important;}
+    .progress-head{background-color:#1F4E79 !important;}
+    .progress-head>div{color:#ffffff !important;}
+    .cell-label{background-color:#D6E4F0 !important;color:#1F4E79 !important;}
+    .progress-val .cell-value{background-color:#EBF5FB !important;}
+    .sig-cell{background-color:#F5F5F5 !important;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="appbar">
+    <div>
+      <h1>Civil Work Monitoring Slip — Manager</h1>
+      <div class="sub">Cuddalore Corporation · Engineering Department &nbsp;·&nbsp; <span id="saveStatus">—</span></div>
+    </div>
+    <div class="toolbar">
+      <button class="secondary" onclick="addWork()">+ New Work</button>
+      <button class="ghost" onclick="exportData()">Export Backup</button>
+      <button class="ghost" onclick="document.getElementById('importFile').click()">Import Backup</button>
+      <input type="file" id="importFile" accept="application/json" onchange="importData(event)">
+      <button class="danger" onclick="resetAll()">Reset to Sample Data</button>
+      <button onclick="printOne()">Download PDF (this work)</button>
+      <button onclick="printAll()">Download PDF (all works)</button>
+    </div>
+  </div>
+
+  <div class="tip" id="storageTip">
+    💾 Your data is saved automatically to this browser on this PC — close the window any time, and it'll be exactly as you left it next time you open this file here. Use <b>Export Backup</b> occasionally to keep a safety copy (also how you'd move your data to another PC), and <b>Download PDF</b> whenever you need a finished slip to save or print.
+  </div>
+
+  <div class="layout">
+    <div class="sidebar">
+      <div class="sidebar-head"><span>WORKS (<span id="workCount">0</span>)</span></div>
+      <div class="work-list" id="workList"></div>
+    </div>
+
+    <div class="main">
+      <div class="tabs">
+        <button id="tabEditBtn" class="active" onclick="switchTab('edit')">Edit</button>
+        <button id="tabPreviewBtn" onclick="switchTab('preview')">Preview</button>
+      </div>
+
+      <div class="panels">
+        <div class="panel active" id="editPanel"></div>
+        <div class="panel preview-wrap" id="previewPanel">
+          <div class="panel-title">Live Preview</div>
+          <div id="previewMount"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="print-root"></div>
+
+<script>
+/* ============================== DATA ============================== */
+let uid = 1;
+function nid(){ return 'w' + (uid++); }
+
+function blankWork(){
+  return {
+    id:nid(), slipNo:'', date:'', scheme:'', name:'', ward:'', zone:'',
+    contractor:'', estimateLakhs:'', workOrderNo:'', workOrderDate:'',
+    duration:'', stipulated:'', expected:'', asOnDate:'', physicalPct:'',
+    amountSpent:'', pending:[''], issues:'', actionRequired:''
+  };
+}
+
+function defaultWorks(){ return [
+{id:nid(), slipNo:'1', date:'21.06.2026', scheme:'SBM 2.0 2024-2025',
+ name:'Construction of Public Toilet at Muthukumaran Street, Ward No. 19, Cuddalore City Municipal Corporation',
+ ward:'19', zone:'', contractor:'OM Thai Constructions, Cuddalore', estimateLakhs:30,
+ workOrderNo:'', workOrderDate:'20.01.2025', duration:'', stipulated:'', expected:'',
+ asOnDate:'21 / 06', physicalPct:'', amountSpent:408436,
+ pending:['Upto Lintel Level completed.'], issues:'', actionRequired:''},
+
+{id:nid(), slipNo:'2', date:'21.06.2026', scheme:'SBM 2.0 2024-2025',
+ name:'Construction of Aspirational Public Toilet at Subbarayalu Park, Ward No. 22, Cuddalore City Municipal Corporation',
+ ward:'22', zone:'', contractor:'R. Ravichandran, Cuddalore', estimateLakhs:35,
+ workOrderNo:'', workOrderDate:'20.01.2025', duration:'', stipulated:'', expected:'',
+ asOnDate:'21 / 06', physicalPct:'', amountSpent:750507,
+ pending:['Column upto lintel level completed.'], issues:'', actionRequired:''},
+
+{id:nid(), slipNo:'3', date:'21.06.2026', scheme:'KNMT-2025-26',
+ name:'Construction of Modern LPG Crematorium, Ward No. 19, Cuddalore City Municipal Corporation',
+ ward:'19', zone:'', contractor:'M.H.T Engineering, Chennai', estimateLakhs:158,
+ workOrderNo:'', workOrderDate:'21.07.2025', duration:'', stipulated:'', expected:'',
+ asOnDate:'21 / 06', physicalPct:'', amountSpent:4511559,
+ pending:['Crematorium building work completed; compound wall brickwork work in progress.','CTE applied – pending for CRZ Clearance.'],
+ issues:'', actionRequired:''},
+
+{id:nid(), slipNo:'4', date:'21.06.2026', scheme:'KNMT-2025-26',
+ name:'Construction of PCC Storm Water Drain at Elamvazhuthi Nagar (W-19), Sikandar Street (W-20) and Ramalingam Nagar (W-23), Cuddalore City Municipal Corporation',
+ ward:'19, 20 & 23', zone:'', contractor:'R. Ravichandran, Cuddalore', estimateLakhs:98,
+ workOrderNo:'', workOrderDate:'19.09.2025', duration:'', stipulated:'', expected:'',
+ asOnDate:'21 / 06', physicalPct:'', amountSpent:0,
+ pending:['Out of total 1080 m, 200 m completed (880 m balance).'], issues:'', actionRequired:''},
+
+{id:nid(), slipNo:'5', date:'21.06.2026', scheme:'Special Grant 2022-23',
+ name:'Construction of Zonal Office Building at Ward No. 07, Pullukadai Veethi, Zone 2, Cuddalore City Municipal Corporation',
+ ward:'07', zone:'2', contractor:'IPR Constructions, Chennai (current) — previously Zero Gravity, Chennai (contract terminated)', estimateLakhs:250,
+ workOrderNo:'', workOrderDate:'28.02.2024 (re-tender; original W.O. 07.08.2023)', duration:'12', stipulated:'28.02.2025', expected:'',
+ asOnDate:'21 / 06', physicalPct:'', amountSpent:14576285,
+ pending:['Compound wall grade beam work in progress.','Tiles laying work in progress.','Portico parapet wall work in progress.'],
+ issues:'First contractor failed to start work as the site was not clear, forcing cancellation and re-tender. New work order issued to second contractor on 28.02.2024; site-clearance issues continued for 6 more months, so ground work began only on 27.08.2024. Progress further hit by encroachment removal, theft of equipment from site, and repeated local extortion threats/assaults on workers; police cases have been registered.',
+ actionRequired:''},
+
+{id:nid(), slipNo:'6', date:'21.06.2026', scheme:'MPLADS (MP Local Area Development Scheme)',
+ name:'Construction of Public Distribution Shop (PDS) at Pudhupalayam, Ward No. 19, Cuddalore City Municipal Corporation',
+ ward:'19', zone:'', contractor:'R. Ravichandran, Cuddalore', estimateLakhs:18,
+ workOrderNo:'', workOrderDate:'09.01.2025', duration:'6', stipulated:'09.07.2025', expected:'',
+ asOnDate:'21 / 06', physicalPct:'', amountSpent:838090,
+ pending:['Roof laid.'], issues:'', actionRequired:''},
+
+{id:nid(), slipNo:'7', date:'21.06.2026', scheme:'NLCIL-CSR-2025-26',
+ name:'Formation of “SHE Park”, Cuddalore City Municipal Corporation',
+ ward:'', zone:'', contractor:'S. Krishnamoorthy, Bahour', estimateLakhs:56,
+ workOrderNo:'', workOrderDate:'27.02.2026', duration:'', stipulated:'', expected:'',
+ asOnDate:'21 / 06', physicalPct:'', amountSpent:'',
+ pending:['Gym building – grade beam concrete work completed.'], issues:'', actionRequired:''},
+
+{id:nid(), slipNo:'8', date:'21.06.2026', scheme:'O&M Deficit Grant Fund (Phase-V) 2024-2025',
+ name:'Construction of Marine Experience Park at the East Esplanade, Bharathi Road, Cuddalore City Municipal Corporation',
+ ward:'', zone:'', contractor:'M/s Zero Gravity', estimateLakhs:463,
+ workOrderNo:'', workOrderDate:'15.04.2025', duration:'', stipulated:'', expected:'',
+ asOnDate:'21 / 06', physicalPct:'', amountSpent:'',
+ pending:['Structural steel erection work in progress.'],
+ issues:'Project area, layout and structural design revised to suit updated site requirements. Revised design required mandatory vetting and structural proof-checking at Anna University, Trichy, followed by preparation of the revised estimate and work-slip. Customized off-site steel fabrication is in progress based on the newly approved design.',
+ actionRequired:''},
+
+{id:nid(), slipNo:'9', date:'21.06.2026', scheme:'6th SFC Grant 2024-2025',
+ name:'Construction of Health Division Office at Padavettamman Kovil Street, Cuddalore City Municipal Corporation',
+ ward:'', zone:'', contractor:'M/s OM Thai Constructions, Cuddalore', estimateLakhs:30,
+ workOrderNo:'', workOrderDate:'05.11.2025', duration:'', stipulated:'', expected:'',
+ asOnDate:'21 / 06', physicalPct:'', amountSpent:'',
+ pending:['Painting work in progress.'], issues:'', actionRequired:''},
+
+{id:nid(), slipNo:'10', date:'21.06.2026', scheme:'Scheme for Special Assistance to States for Capital Investment – 2023-24',
+ name:'Construction of Library Building at Sorakkalpattu Wigilmeyer Street, Ward 22, Cuddalore City Municipal Corporation',
+ ward:'22', zone:'', contractor:'Suresh Contractor, Cuddalore', estimateLakhs:22,
+ workOrderNo:'', workOrderDate:'21.11.2024', duration:'', stipulated:'', expected:'',
+ asOnDate:'21 / 06', physicalPct:'', amountSpent:953865,
+ pending:['Inner plastering completed; outer plastering work in progress.'], issues:'', actionRequired:''}
+]; }
+
+let works = defaultWorks();
+let currentId = works[0].id;
+
+/* ============================== HELPERS ============================== */
+function inr(n){
+  if(n===''||n===null||n===undefined||isNaN(n)) return '';
+  n = Math.round(Number(n));
+  const x = n.toString();
+  const last3 = x.substring(x.length-3);
+  const other = x.substring(0, x.length-3);
+  const f = other === '' ? '' : other.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',';
+  return '₹' + f + last3;
+}
+function esc(s){
+  return String(s===undefined||s===null?'':s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function financialPct(w){
+  const lakhs = parseFloat(w.estimateLakhs);
+  const spent = parseFloat(w.amountSpent);
+  if(!lakhs || isNaN(spent)) return null;
+  return (spent/(lakhs*100000))*100;
+}
+function estimateText(w){
+  const lakhs = parseFloat(w.estimateLakhs);
+  if(!lakhs && lakhs!==0) return '';
+  return inr(lakhs*100000) + ' (' + lakhs.toFixed(2) + ' Lakhs)';
+}
+function getWork(id){ return works.find(w=>w.id===id); }
+
+/* ============================== LOCAL PERSISTENCE ============================== */
+const STORAGE_KEY = 'cwms_cuddalore_data_v1';
+let storageAvailable = true;
+
+function saveLocal(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({works, currentId, savedAt: Date.now()}));
+    storageAvailable = true;
+    const t = new Date();
+    setSaveStatus('Saved locally ✓ ' + t.toLocaleTimeString());
+  }catch(err){
+    storageAvailable = false;
+    setSaveStatus('⚠ Auto-save unavailable in this browser — use Export Backup instead');
+  }
+}
+
+function loadLocal(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return false;
+    const data = JSON.parse(raw);
+    if(!data || !Array.isArray(data.works) || data.works.length===0) return false;
+    data.works.forEach(w=>{ if(!w.id) w.id = nid(); if(!w.pending) w.pending=['']; });
+    works = data.works;
+    currentId = (data.currentId && data.works.some(w=>w.id===data.currentId)) ? data.currentId : data.works[0].id;
+    return true;
+  }catch(err){
+    return false;
+  }
+}
+
+function setSaveStatus(text){
+  const el = document.getElementById('saveStatus');
+  if(el) el.textContent = text;
+}
+
+function resetAll(){
+  if(!confirm('Reset everything back to the original 10 sample works? Your current data here will be erased (export a backup first if you want to keep it).')) return;
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  works = defaultWorks();
+  currentId = works[0].id;
+  renderAll();
+  saveLocal();
+}
+
+/* ============================== SLIP RENDER ============================== */
+function renderSlip(w){
+  const fp = financialPct(w);
+  const pendingItems = (w.pending && w.pending.length ? w.pending : [''])
+    .filter(x=>x.trim()!=='');
+  const pendingHtml = pendingItems.length
+    ? pendingItems.map((p,i)=>`<div class="item">${i+1}. ${esc(p)}</div>`).join('')
+    : `<div class="item" style="color:#999;">No pending items recorded.</div>`;
+
+  return `
+  <div class="slip-page">
+    <div class="slip-header">
+      <h2>CIVIL WORK MONITORING SLIP</h2>
+      <p>Cuddalore Corporation&nbsp;&nbsp;|&nbsp;&nbsp;Engineering Department</p>
+    </div>
+    <div class="row4c">
+      <div class="cell-label">Slip No.</div><div class="cell-value">${esc(w.slipNo)||'____________'}</div>
+      <div class="cell-label">Date</div><div class="cell-value">${esc(w.date)||'____________'}</div>
+    </div>
+    <div class="section-header">▸&nbsp; A.&nbsp; BASIC PROJECT INFORMATION</div>
+    <div class="row2c"><div class="cell-label">Name of Scheme</div><div class="cell-value">${esc(w.scheme)}</div></div>
+    <div class="row2c"><div class="cell-label">Name of Work</div><div class="cell-value">${esc(w.name)}</div></div>
+    <div class="row4c">
+      <div class="cell-label">Ward</div><div class="cell-value">${esc(w.ward)}</div>
+      <div class="cell-label">Zone</div><div class="cell-value">${esc(w.zone)}</div>
+    </div>
+    <div class="row2c"><div class="cell-label">Name of Agency / Contractor</div><div class="cell-value">${esc(w.contractor)}</div></div>
+
+    <div class="section-header">▸&nbsp; B.&nbsp; FINANCIAL &amp; TIMELINE DETAILS</div>
+    <div class="row4c">
+      <div class="cell-label">Budget / Estimate (₹)</div><div class="cell-value">${esc(estimateText(w))}</div>
+      <div class="cell-label">Work Order No.</div><div class="cell-value">${esc(w.workOrderNo)}</div>
+    </div>
+    <div class="row4c">
+      <div class="cell-label">Work Order Date</div><div class="cell-value">${esc(w.workOrderDate)}</div>
+      <div class="cell-label">Duration (Months)</div><div class="cell-value">${esc(w.duration)}</div>
+    </div>
+    <div class="row4c">
+      <div class="cell-label">Stipulated Completion Date</div><div class="cell-value">${esc(w.stipulated)}</div>
+      <div class="cell-label">Expected Completion Date</div><div class="cell-value">${esc(w.expected)}</div>
+    </div>
+
+    <div class="section-header">▸&nbsp; C.&nbsp; PROGRESS STATUS</div>
+    <div class="progress-head">
+      <div></div><div>Physical Progress (%)</div><div>Financial Progress (%)</div><div>Amount Spent (₹)</div>
+    </div>
+    <div class="progress-val">
+      <div class="cell-label">As on Date (${esc(w.asOnDate)||'  /   '})</div>
+      <div class="cell-value">${w.physicalPct!==''&&w.physicalPct!==null&&w.physicalPct!==undefined ? esc(w.physicalPct)+' %' : '_______ %'}</div>
+      <div class="cell-value">${fp!==null ? fp.toFixed(2)+' %' : '_______ %'}</div>
+      <div class="cell-value">${w.amountSpent!==''&&w.amountSpent!==null ? inr(w.amountSpent) : '₹ ___________'}</div>
+    </div>
+
+    <div class="section-header">▸&nbsp; D.&nbsp; WORKS PENDING / BALANCE ITEMS</div>
+    <div class="pending-block">${pendingHtml}</div>
+
+    <div class="section-header">▸&nbsp; E.&nbsp; ISSUES &amp; REMARKS</div>
+    <div class="issues-block">
+      <div class="lbl">Issues / Hurdles:</div>
+      <div class="txt">${w.issues ? esc(w.issues) : '___________________________________________________________________________'}</div>
+      <div class="lbl">Action Required:</div>
+      <div class="txt">${w.actionRequired ? esc(w.actionRequired) : '___________________________________________________________________________'}</div>
+    </div>
+
+    <div class="sig-row">
+      <div class="sig-cell">Signature of Assistant Engineer<span class="name">Name -</span></div>
+      <div class="sig-cell">Signature of Executive Engineer<span class="name">Name &amp; Designation: _____________________</span></div>
+    </div>
+  </div>`;
+}
+
+/* ============================== EDIT FORM RENDER ============================== */
+function renderEditForm(w){
+  const pendingText = (w.pending||['']).join('\n');
+  return `
+  <div class="field-group">
+    <div class="field-group-title">SLIP HEADER</div>
+    <div class="row2">
+      <div class="field"><label>Slip No.</label><input data-k="slipNo" value="${esc(w.slipNo)}"></div>
+      <div class="field"><label>Date</label><input data-k="date" value="${esc(w.date)}" placeholder="DD.MM.YYYY"></div>
+    </div>
+  </div>
+
+  <div class="field-group">
+    <div class="field-group-title">A. BASIC PROJECT INFORMATION</div>
+    <div class="field"><label>Name of Scheme</label><input data-k="scheme" value="${esc(w.scheme)}"></div>
+    <div class="field"><label>Name of Work</label><textarea data-k="name">${esc(w.name)}</textarea></div>
+    <div class="row2">
+      <div class="field"><label>Ward</label><input data-k="ward" value="${esc(w.ward)}"></div>
+      <div class="field"><label>Zone</label><input data-k="zone" value="${esc(w.zone)}"></div>
+    </div>
+    <div class="field"><label>Name of Agency / Contractor</label><textarea data-k="contractor">${esc(w.contractor)}</textarea></div>
+  </div>
+
+  <div class="field-group">
+    <div class="field-group-title">B. FINANCIAL &amp; TIMELINE DETAILS</div>
+    <div class="row2">
+      <div class="field"><label>Estimate Amount (Lakhs ₹)</label><input data-k="estimateLakhs" type="number" step="0.01" value="${esc(w.estimateLakhs)}"></div>
+      <div class="field"><label>Work Order No.</label><input data-k="workOrderNo" value="${esc(w.workOrderNo)}"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Work Order Date</label><input data-k="workOrderDate" value="${esc(w.workOrderDate)}"></div>
+      <div class="field"><label>Duration (Months)</label><input data-k="duration" value="${esc(w.duration)}"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Stipulated Completion Date</label><input data-k="stipulated" value="${esc(w.stipulated)}"></div>
+      <div class="field"><label>Expected Completion Date</label><input data-k="expected" value="${esc(w.expected)}"></div>
+    </div>
+  </div>
+
+  <div class="field-group">
+    <div class="field-group-title">C. PROGRESS STATUS</div>
+    <div class="row2">
+      <div class="field"><label>As on Date (day / month)</label><input data-k="asOnDate" value="${esc(w.asOnDate)}" placeholder="e.g. 21 / 06"></div>
+      <div class="field"><label>Physical Progress (%)</label><input data-k="physicalPct" type="number" step="0.01" value="${esc(w.physicalPct)}"></div>
+    </div>
+    <div class="field"><label>Amount Spent (₹)</label><input data-k="amountSpent" type="number" step="1" value="${esc(w.amountSpent)}"></div>
+    <div class="hint">Financial Progress (%) is calculated automatically from Amount Spent ÷ Estimate.</div>
+  </div>
+
+  <div class="field-group">
+    <div class="field-group-title">D. WORKS PENDING / BALANCE ITEMS</div>
+    <div class="field"><label>One item per line</label><textarea data-k="pending" style="min-height:80px;">${esc(pendingText)}</textarea></div>
+  </div>
+
+  <div class="field-group">
+    <div class="field-group-title">E. ISSUES &amp; REMARKS</div>
+    <div class="field"><label>Issues / Hurdles</label><textarea data-k="issues" style="min-height:70px;">${esc(w.issues)}</textarea></div>
+    <div class="field"><label>Action Required</label><textarea data-k="actionRequired" style="min-height:55px;">${esc(w.actionRequired)}</textarea></div>
+  </div>
+  `;
+}
+
+/* ============================== APP RENDER / EVENTS ============================== */
+function renderSidebar(){
+  document.getElementById('workCount').textContent = works.length;
+  const list = document.getElementById('workList');
+  list.innerHTML = works.map(w=>`
+    <div class="work-item ${w.id===currentId?'active':''}" onclick="selectWork('${w.id}')">
+      <div class="meta">
+        <div class="slip-tag">Slip ${esc(w.slipNo)||'—'}</div>
+        <div class="name">${esc(w.name)||'(untitled work)'}</div>
+      </div>
+      <button class="del-btn" title="Delete" onclick="event.stopPropagation();deleteWork('${w.id}')">✕</button>
+    </div>
+  `).join('');
+}
+
+function renderEditPanel(){
+  const w = getWork(currentId);
+  document.getElementById('editPanel').innerHTML = w ? renderEditForm(w) : '<p>No work selected. Click “+ New Work”.</p>';
+}
+
+function renderPreview(){
+  const w = getWork(currentId);
+  document.getElementById('previewMount').innerHTML = w ? renderSlip(w) : '';
+}
+
+function renderAll(){
+  renderSidebar();
+  renderEditPanel();
+  renderPreview();
+}
+
+function selectWork(id){
+  currentId = id;
+  renderAll();
+}
+
+function addWork(){
+  const w = blankWork();
+  w.slipNo = String(works.length+1);
+  works.push(w);
+  currentId = w.id;
+  renderAll();
+  saveLocal();
+}
+
+function deleteWork(id){
+  if(!confirm('Delete this work slip? This cannot be undone (unless you re-import a backup).')) return;
+  works = works.filter(w=>w.id!==id);
+  if(works.length===0){ works.push(blankWork()); }
+  if(currentId===id){ currentId = works[0].id; }
+  renderAll();
+  saveLocal();
+}
+
+// live-bind form inputs without rebuilding the form (keeps focus/cursor)
+document.getElementById('editPanel').addEventListener('input', e=>{
+  const k = e.target.getAttribute('data-k');
+  if(!k) return;
+  const w = getWork(currentId);
+  if(!w) return;
+  if(k==='pending'){
+    w.pending = e.target.value.split('\n');
+  } else {
+    w[k] = e.target.value;
+  }
+  renderPreview();
+  // update sidebar label live for slipNo / name without losing list scroll/focus too much
+  renderSidebar();
+  saveLocal();
+});
+
+/* ============================== TABS (mobile) ============================== */
+function switchTab(tab){
+  document.getElementById('editPanel').classList.toggle('active', tab==='edit');
+  document.getElementById('previewPanel').classList.toggle('active', tab==='preview');
+  document.getElementById('tabEditBtn').classList.toggle('active', tab==='edit');
+  document.getElementById('tabPreviewBtn').classList.toggle('active', tab==='preview');
+}
+
+/* ============================== EXPORT / IMPORT ============================== */
+function exportData(){
+  const blob = new Blob([JSON.stringify(works, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `civil_work_slips_backup_${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      const data = JSON.parse(e.target.result);
+      if(!Array.isArray(data) || data.length===0) throw new Error('empty');
+      data.forEach(w=>{ if(!w.id) w.id = nid(); if(!w.pending) w.pending=['']; });
+      works = data;
+      currentId = works[0].id;
+      renderAll();
+      saveLocal();
+      alert('Data imported successfully (' + works.length + ' works loaded).');
+    }catch(err){
+      alert('Could not read that file. Please choose a backup .json file exported from this app.');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+/* ============================== PRINT / PDF ============================== */
+function reminderOk(){
+  return confirm(
+    'Before saving:\n\nIn the print dialog, click "More settings" and turn ON "Background graphics".\n' +
+    '(Otherwise the navy/blue colors will print as plain gray/white.)\n\n' +
+    'Then choose "Save as PDF" as the destination.\n\nClick OK to open the print dialog now.'
+  );
+}
+function printOne(){
+  const w = getWork(currentId);
+  if(!w) return;
+  if(!reminderOk()) return;
+  document.getElementById('print-root').innerHTML = `<div class="print-page">${renderSlip(w)}</div>`;
+  window.print();
+}
+function printAll(){
+  if(!reminderOk()) return;
+  document.getElementById('print-root').innerHTML = works.map(w=>`<div class="print-page">${renderSlip(w)}</div>`).join('');
+  window.print();
+}
+
+/* ============================== INIT ============================== */
+const hadSavedData = loadLocal();
+renderAll();
+if(hadSavedData){
+  setSaveStatus('Loaded your saved data ✓');
+} else {
+  setSaveStatus('Starting fresh — auto-save is on');
+  saveLocal();
+}
+</script>
+</body>
+</html>
